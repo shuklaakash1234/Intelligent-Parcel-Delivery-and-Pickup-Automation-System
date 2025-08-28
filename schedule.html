@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schedule - Intelligent Parcel System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Delivery Schedule</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="scan.html">Parcel Scan</a></li>
+        <li><a href="route.html">Route Optimization</a></li>
+        <li><a href="prediction.html">Pickup Prediction</a></li>
+        <li><a href="tracking.html">Live Tracking</a></li>
+        <li><a href="audit.html">Audit</a></li>
+        <li><a href="parcels.html">Parcels</a></li>
+        <li><a href="schedule.html" class="active">Schedule</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Upcoming Deliveries</h2>
+      <p>Here is the delivery schedule for all parcels.</p>
+      <button id="refreshSchedule">🔄 Refresh Schedule</button>
+      <table id="scheduleTable">
+        <thead>
+          <tr>
+            <th>Parcel ID</th>
+            <th>Recipient</th>
+            <th>Driver</th>
+            <th>Scheduled Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="5">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  
+
+  <script src="api.js"></script>
+  <script>
+    async function loadSchedule() {
+      const tableBody = document.querySelector("#scheduleTable tbody");
+      tableBody.innerHTML = "<tr><td colspan='5'>Loading...</td></tr>";
+
+      const data = await apiGet("/schedule"); // backend should return delivery schedule
+      if (!data || data.length === 0) {
+        tableBody.innerHTML = "<tr><td colspan='5'>No scheduled deliveries.</td></tr>";
+        return;
+      }
+
+      tableBody.innerHTML = "";
+      data.forEach(item => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.parcel_id || ""}</td>
+          <td>${item.recipient || ""}</td>
+          <td>${item.driver || "Unassigned"}</td>
+          <td>${item.date || ""}</td>
+          <td>${item.status || ""}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    document.getElementById("refreshSchedule").addEventListener("click", loadSchedule);
+
+    // Load on page start
+    loadSchedule();
+  </script>
+</body>
+</html>

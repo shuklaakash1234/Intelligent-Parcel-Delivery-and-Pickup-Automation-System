@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Tracking - Intelligent Parcel System</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Leaflet.js for map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Live Parcel Tracking</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="scan.html">Parcel Scan</a></li>
+        <li><a href="route.html">Route Optimization</a></li>
+        <li><a href="prediction.html">Pickup Prediction</a></li>
+        <li><a href="tracking.html" class="active">Live Tracking</a></li>
+        <li><a href="audit.html">Audit</a></li>
+        <li><a href="parcels.html">Parcels</a></li>
+        <li><a href="schedule.html">Schedule</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Parcel Location</h2>
+      <p>Track parcels in real-time on the map below.</p>
+      <button id="refreshTracking">🔄 Refresh Location</button>
+      <div id="map" style="height: 500px; border-radius: 8px; margin-top: 15px;"></div>
+    </section>
+  </main>
+
+  
+  <script src="api.js"></script>
+  <script>
+    let map = L.map('map').setView([20.5937, 78.9629], 5); // Default center (India)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let markers = [];
+
+    async function loadTracking() {
+      // Remove old markers
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+
+      const data = await apiGet("/tracking"); // Backend should return [{parcel_id, lat, lng, status}]
+      if (!data || data.length === 0) {
+        alert("No tracking data available.");
+        return;
+      }
+
+      data.forEach(parcel => {
+        if (parcel.lat && parcel.lng) {
+          let marker = L.marker([parcel.lat, parcel.lng])
+            .addTo(map)
+            .bindPopup(`<b>Parcel:</b> ${parcel.parcel_id}<br><b>Status:</b> ${parcel.status || "In Transit"}`);
+          markers.push(marker);
+        }
+      });
+
+      // Adjust map to fit all markers
+      if (markers.length > 0) {
+        let group = new L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.2));
+      }
+    }
+
+    document.getElementById("refreshTracking").addEventListener("click", loadTracking);
+
+    // Auto refresh every 30s
+    setInterval(loadTracking, 30000);
+
+    // Initial load
+    loadTracking();
+  </script>
+</body>
+</html>

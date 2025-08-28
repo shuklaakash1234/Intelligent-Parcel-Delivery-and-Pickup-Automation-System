@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit - Intelligent Parcel System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Audit Logs</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="scan.html">Parcel Scan</a></li>
+        <li><a href="route.html">Route Optimization</a></li>
+        <li><a href="prediction.html">Pickup Prediction</a></li>
+        <li><a href="tracking.html">Live Tracking</a></li>
+        <li><a href="audit.html" class="active">Audit</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>System Audit Logs</h2>
+      <p>Below are the most recent actions recorded by the system.</p>
+      <button id="refreshLogs">🔄 Refresh Logs</button>
+      <table id="auditTable">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="4">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  
+
+  <script src="api.js"></script>
+  <script>
+    async function loadAuditLogs() {
+      const tableBody = document.querySelector("#auditTable tbody");
+      tableBody.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
+
+      const data = await apiGet("/audit"); // backend should return logs
+      if (!data || data.length === 0) {
+        tableBody.innerHTML = "<tr><td colspan='4'>No logs found.</td></tr>";
+        return;
+      }
+
+      tableBody.innerHTML = "";
+      data.forEach(log => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${log.timestamp || ""}</td>
+          <td>${log.user || "System"}</td>
+          <td>${log.action || ""}</td>
+          <td>${log.details || ""}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    document.getElementById("refreshLogs").addEventListener("click", loadAuditLogs);
+
+    // Load on page start
+    loadAuditLogs();
+  </script>
+</body>
+</html>
